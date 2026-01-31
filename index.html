@@ -1,60 +1,258 @@
-<!DOCTYPE html><html lang="id">
+<!DOCTYPE html>
+<html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rumah Baju - Fashion Terkini</title>
-  <style>
-    body {font-family: Arial, sans-serif; margin:0; background:#f5f5f5;}
-    header {background:#111; color:#fff; padding:20px; text-align:center;}
-    nav {background:#222; padding:10px; text-align:center;}
-    nav a {color:#fff; margin:0 15px; text-decoration:none; font-weight:bold;}
-    nav a:hover {text-decoration:underline;}
-    .hero {padding:40px; text-align:center; background:#fff;}
-    .products {display:grid; grid-template-columns:repeat(auto-fit, minmax(200px,1fr)); gap:20px; padding:20px;}
-    .card {background:#fff; padding:15px; border-radius:8px; box-shadow:0 2px 6px rgba(0,0,0,0.1); text-align:center;}
-    .card img {width:100%; border-radius:8px;}
-    .card h3 {margin:10px 0 5px;}
-    .card p {color:#555;}
-    .card a {display:inline-block; margin-top:10px; padding:10px 15px; background:#25D366; color:#fff; border-radius:5px; text-decoration:none;}
-    footer {background:#111; color:#fff; text-align:center; padding:15px; margin-top:20px;}
-    .wa-float {position:fixed; bottom:20px; right:20px; background:#25D366; color:#fff; padding:15px; border-radius:50%; font-size:20px; text-decoration:none; box-shadow:0 4px 8px rgba(0,0,0,0.3);}
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rumah Baju - Fashion Terkini</title>
+<style>
+body {font-family: Arial, sans-serif; margin:0; background:#f5f5f5;}
+header {background:#111; color:#fff; padding:20px; text-align:center; position: relative;}
+.hero {padding:40px; text-align:center; background:#fff;}
+.products {display:grid; grid-template-columns:repeat(auto-fit, minmax(220px,1fr)); gap:20px; padding:20px;}
+.card {background:#fff; padding:15px; border-radius:8px; box-shadow:0 2px 6px rgba(0,0,0,0.1); text-align:center; cursor:pointer; position:relative; overflow:hidden; transition: transform 0.3s;}
+.card:hover {transform: translateY(-5px);}
+.card img {width:100%; border-radius:8px; transition: transform 0.3s;}
+.card:hover img {transform: scale(1.05);}
+.card h3 {margin:10px 0 5px;}
+.card p {color:#555;}
+.label {position:absolute; top:10px; left:10px; background:#ff4d4d; color:#fff; padding:5px 10px; font-size:12px; border-radius:5px; font-weight:bold;}
+.rating{position:absolute; top:10px; right:10px; color:#FFD700; font-size:14px;}
+button.add-cart {margin-top:10px; padding:8px 12px; background:#25D366; color:#fff; border:none; border-radius:5px; cursor:pointer;}
+button.add-cart:hover {background:#1ebe5a;}
+footer {background:#111; color:#fff; text-align:center; padding:15px; margin-top:20px;}
+.wa-float {position:fixed; bottom:20px; right:20px; background:#25D366; color:#fff; padding:15px; border-radius:50%; font-size:20px; text-decoration:none; box-shadow:0 4px 8px rgba(0,0,0,0.3);}
+
+/* Logo Keranjang */
+#cartLogo{position:fixed; top:20px; right:20px; background:#25D366; width:50px; height:50px; border-radius:50%; display:flex; justify-content:center; align-items:center; color:#fff; font-size:24px; cursor:pointer; box-shadow:0 4px 8px rgba(0,0,0,0.3); z-index:1000; transition: transform 0.3s;}
+#cartLogo:hover{transform: scale(1.1);}
+#cartCount{position:absolute; top:5px; right:5px; font-size:12px; background:#fff; color:#25D366; width:16px; height:16px; border-radius:50%; display:flex; justify-content:center; align-items:center;}
+
+/* Search & filter */
+#searchBar{margin:20px auto; display:flex; justify-content:center; gap:10px; flex-wrap:wrap;}
+#searchBar input, #searchBar select{padding:8px; border-radius:5px; border:1px solid #ccc; min-width:150px;}
+
+/* Modal Produk */
+.modal {display:none; position: fixed; z-index:999; left:0; top:0; width:100%; height:100%; background: rgba(0,0,0,0.6);}
+.modal-content {background:#fff; margin:10% auto; padding:20px; width:90%; max-width:400px; border-radius:10px; text-align:center; position:relative;}
+.modal-content img{width:100%; border-radius:8px;}
+.close {position:absolute; top:10px; right:15px; font-size:22px; cursor:pointer; font-weight:bold;}
+
+/* Keranjang Slide */
+#cartModal {position:fixed; top:0; right:-100%; width:360px; height:100%; background:#fff; z-index:1001; box-shadow:-4px 0 10px rgba(0,0,0,0.2); transition:right 0.4s ease;}
+#cartModal.show{right:0;}
+#cartModal .modal-content{margin:0; padding:20px; max-width:100%; height:100%; overflow-y:auto;}
+#cartModal h3{text-align:center;}
+.cart-item{display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; border-bottom:1px solid #ddd; padding-bottom:5px;}
+.cart-item input{width:50px; margin-left:5px;}
+.cart-item button{padding:5px 8px; margin-left:5px; background:#ff4d4d; color:#fff; border:none; border-radius:4px; cursor:pointer;}
+.cart-item button:hover{background:#e60000;}
+.checkout-btn{display:block; width:100%; text-align:center; margin-top:10px; padding:10px; background:#25D366; color:#fff; border-radius:5px; text-decoration:none;}
+.total-price{margin-top:10px; font-weight:bold; text-align:right;}
+
+/* Notifikasi mini */
+#notif{position:fixed; bottom:100px; right:20px; background:#25D366; color:#fff; padding:10px 15px; border-radius:5px; box-shadow:0 4px 8px rgba(0,0,0,0.3); display:none; z-index:1002;}
+
+/* Animasi "terbang" produk */
+.fly-img{position:absolute; z-index:1000; transition:all 0.7s ease-in-out; border-radius:8px; pointer-events:none;}
+</style>
 </head>
-<body><header>
-  <h1>Rumah Baju</h1>
-  <p>Fashion Terkini • Stylish • Terjangkau</p>
-</header><nav>
-  <a href="#home">Home</a>
-  <a href="#produk">Produk</a>
-  <a href="#kontak">Kontak</a>
-</nav><section class="hero" id="home">
-  <h2>Selamat Datang di Rumah Baju</h2>
-  <p>Temukan koleksi fashion terbaru untuk pria & wanita.</p>
-</section><section class="products" id="produk">
-  <div class="card">
-    <img src="https://i.imgur.com/RAjWn3r.jpeg" alt="Kaos Trendy">
-    <h3>Kaos Trendy</h3>
-    <p>Rp 99.000</p>
-    <a href="https://wa.me/6281586660287?text=Halo%20Admin%20Rumah%20Baju,%20saya%20ingin%20pesan%20Kaos%20Trendy">Pesan via WhatsApp</a>
-  </div>
-  <div class="card">
-    <img src="https://i.imgur.com/36fXnr5.jpeg" alt="Hoodie Casual">
-    <h3>Hoodie Casual</h3>
-    <p>Rp 199.000</p>
-    <a href="https://wa.me/6281586660287?text=Halo%20Admin%20Rumah%20Baju,%20saya%20ingin%20pesan%20Hoodie%20Casual">Pesan via WhatsApp</a>
-  </div>
-  <div class="card">
-    <img src="https://i.imgur.com/GhaAGkC.jpeg" alt="Kemeja Modern">
-    <h3>Kemeja Modern</h3>
-    <p>Rp 149.000</p>
-    <a href="https://wa.me/6281586660287?text=Halo%20Admin%20Rumah%20Baju,%20saya%20ingin%20pesan%20Kemeja%20Modern">Pesan via WhatsApp</a>
-  </div>
-</section><section class="hero" id="kontak">
-  <h2>Hubungi Kami</h2>
-  <p>Klik tombol WhatsApp untuk terhubung langsung dengan admin.</p>
-</section><footer>
-  <p>© 2026 Rumah Baju. All rights reserved.</p>
-</footer><a class="wa-float" href="https://wa.me/6281586660287" target="_blank">💬</a>
+<body>
+
+<header>
+<h1>Rumah Baju</h1>
+<p>Fashion Terkini • Stylish • Terjangkau</p>
+</header>
+
+<!-- Logo Keranjang -->
+<div id="cartLogo" onclick="toggleCart()">🛒<span id="cartCount">0</span></div>
+
+<!-- Search & Filter -->
+<div id="searchBar">
+<input type="text" id="searchInput" placeholder="Cari produk..." onkeyup="filterProducts()">
+<select id="filterSelect" onchange="filterProducts()">
+<option value="">Semua Kategori</option>
+<option value="Kaos">Kaos</option>
+<option value="Hoodie">Hoodie</option>
+<option value="Kemeja">Kemeja</option>
+</select>
+</div>
+
+<section class="products" id="produk">
+
+<!-- Kaos Trendy -->
+<div class="card" data-category="Kaos">
+  <span class="label">New</span>
+  <span class="rating">⭐⭐⭐⭐☆</span>
+  <img src="https://i.imgur.com/RAjWn3r.jpeg" alt="Kaos Trendy" onclick="openModal('Kaos Trendy','https://i.imgur.com/RAjWn3r.jpeg','Kaos kasual berbahan cotton combed yang adem dan nyaman dipakai sehari-hari. Cocok untuk gaya santai maupun hangout.','Rp 99.000','S, M, L, XL')">
+  <h3>Kaos Trendy</h3>
+  <p>Rp 99.000</p>
+  <button class="add-cart" onclick="addToCartAnim(event,'Kaos Trendy',99000,this)">Tambah ke Keranjang</button>
+</div>
+
+<!-- Hoodie Casual -->
+<div class="card" data-category="Hoodie">
+  <span class="label">Best Seller</span>
+  <span class="rating">⭐⭐⭐⭐⭐</span>
+  <img src="https://i.imgur.com/36fXnr5.jpeg" alt="Hoodie Casual" onclick="openModal('Hoodie Casual','https://i.imgur.com/36fXnr5.jpeg','Hoodie stylish dengan bahan fleece lembut dan hangat. Cocok untuk cuaca dingin dan tampilan streetwear modern.','Rp 199.000','M, L, XL')">
+  <h3>Hoodie Casual</h3>
+  <p>Rp 199.000</p>
+  <button class="add-cart" onclick="addToCartAnim(event,'Hoodie Casual',199000,this)">Tambah ke Keranjang</button>
+</div>
+
+<!-- Kemeja Modern -->
+<div class="card" data-category="Kemeja">
+  <span class="label">New</span>
+  <span class="rating">⭐⭐⭐⭐☆</span>
+  <img src="https://i.imgur.com/GhaAGkC.jpeg" alt="Kemeja Modern" onclick="openModal('Kemeja Modern','https://i.imgur.com/GhaAGkC.jpeg','Kemeja modern dengan desain rapi dan bahan halus. Cocok untuk acara formal maupun semi-formal.','Rp 149.000','M, L, XL')">
+  <h3>Kemeja Modern</h3>
+  <p>Rp 149.000</p>
+  <button class="add-cart" onclick="addToCartAnim(event,'Kemeja Modern',149000,this)">Tambah ke Keranjang</button>
+</div>
+
+</section>
+
+<section class="hero" id="kontak">
+<h2>Hubungi Kami</h2>
+<p>Klik tombol WhatsApp untuk terhubung langsung dengan admin.</p>
+</section>
+
+<footer>
+<p>© 2026 Rumah Baju. All rights reserved.</p>
+</footer>
+
+<a class="wa-float" href="https://wa.me/6281586660287" target="_blank">💬</a>
+<div id="notif">Produk berhasil ditambahkan ke keranjang!</div>
+
+<!-- Modal Produk -->
+<div id="productModal" class="modal">
+<div class="modal-content">
+<span class="close" onclick="closeModal()">&times;</span>
+<img id="modalImg">
+<h3 id="modalTitle"></h3>
+<p id="modalDesc"></p>
+<p><strong id="modalPrice"></strong></p>
+<p>Ukuran: <span id="modalSize"></span></p>
+<a id="modalWa" target="_blank" style="display:inline-block;margin-top:10px;padding:10px 15px;background:#25D366;color:#fff;border-radius:5px;text-decoration:none;">Pesan via WhatsApp</a>
+</div>
+</div>
+
+<!-- Keranjang Slide -->
+<div id="cartModal">
+<div class="modal-content">
+<h3>Keranjang Belanja</h3>
+<div id="cartItems"></div>
+<p class="total-price">Total: Rp <span id="totalPrice">0</span></p>
+<a id="checkoutBtn" class="checkout-btn" href="#" target="_blank">Checkout via WhatsApp</a>
+</div>
+</div>
+
+<script>
+// Produk Modal
+function openModal(title,img,desc,price,size){
+document.getElementById("modalTitle").innerText=title;
+document.getElementById("modalImg").src=img;
+document.getElementById("modalDesc").innerText=desc;
+document.getElementById("modalPrice").innerText="Rp "+Number(price).toLocaleString();
+document.getElementById("modalSize").innerText=size;
+document.getElementById("modalWa").href="https://wa.me/6281586660287?text="+"Halo Admin Rumah Baju,%20saya ingin pesan "+encodeURIComponent(title);
+document.getElementById("productModal").style.display="block";
+}
+function closeModal(){document.getElementById("productModal").style.display="none";}
+
+// Filter Produk
+function filterProducts(){
+const keyword=document.getElementById("searchInput").value.toLowerCase();
+const category=document.getElementById("filterSelect").value;
+document.querySelectorAll(".products .card").forEach(card=>{
+const name=card.querySelector("h3").innerText.toLowerCase();
+const cat=card.dataset.category;
+card.style.display=((name.includes(keyword)) && (category==="" || cat===category))?"block":"none";
+});
+
+// Optionally scroll to products
+document.getElementById("produk").scrollIntoView({behavior:'smooth'});
+}
+
+// Keranjang
+let cart=[];
+
+// Animasi tambah ke keranjang
+function addToCartAnim(e,name,price,btn){
+e.stopPropagation();
+let img=btn.parentElement.querySelector("img");
+let flyImg=img.cloneNode(true);
+flyImg.className="fly-img";
+let rect=img.getBoundingClientRect();
+flyImg.style.top=rect.top+"px";
+flyImg.style.left=rect.left+"px";
+flyImg.style.width=rect.width+"px";
+flyImg.style.height=rect.height+"px";
+document.body.appendChild(flyImg);
+
+let cartLogo=document.getElementById("cartLogo");
+let targetRect=cartLogo.getBoundingClientRect();
+
+setTimeout(()=>{
+flyImg.style.top=targetRect.top+"px";
+flyImg.style.left=targetRect.left+"px";
+flyImg.style.width="30px";
+flyImg.style.height="30px";
+flyImg.style.opacity="0.5";
+},10);
+
+setTimeout(()=>{
+document.body.removeChild(flyImg);
+showNotif();
+addToCartSimple(name,price);
+},700);
+}
+
+function addToCartSimple(name,price){
+let exist=cart.find(item=>item.name===name);
+if(exist){exist.qty+=1;}
+else{cart.push({name,price,qty:1});}
+updateCart();
+}
+
+function showNotif(){
+const notif=document.getElementById("notif");
+notif.style.display="block";
+setTimeout(()=>{notif.style.display="none";},1500);
+}
+
+function updateCart(){
+const cartItems=document.getElementById("cartItems");
+const totalPrice=document.getElementById("totalPrice");
+const cartCount=document.getElementById("cartCount");
+cartItems.innerHTML="";
+let total=0;
+cart.forEach((item,index)=>{
+total+=item.price*item.qty;
+const div=document.createElement("div");
+div.className="cart-item";
+div.innerHTML=`${item.name} - Rp ${item.price.toLocaleString()} x
+<input type="number" value="${item.qty}" min="1" onchange="changeQty(${index},this.value)">
+<button onclick="removeItem(${index})">Hapus</button>`;
+cartItems.appendChild(div);
+});
+totalPrice.innerText=total.toLocaleString();
+cartCount.innerText=cart.length;
+updateCheckout();
+}
+
+function changeQty(index,value){cart[index].qty=parseInt(value); updateCart();}
+function removeItem(index){cart.splice(index,1); updateCart();}
+function updateCheckout(){
+let msg="Halo Admin Rumah Baju, saya ingin memesan:%0A";
+cart.forEach(item=>{msg+=`${item.name} - Rp ${item.price.toLocaleString()} x ${item.qty}%0A`;});
+document.getElementById("checkoutBtn").href="https://wa.me/6281586660287?text="+msg;
+}
+
+function toggleCart(){document.getElementById("cartModal").classList.toggle("show");}
+
+// Tutup modal produk jika klik luar
+window.onclick=function(e){if(e.target==document.getElementById("productModal")) closeModal();}
+</script>
 
 </body>
 </html>
